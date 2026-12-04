@@ -76,3 +76,14 @@ def test_security_headers(signed_in):
 def test_token_never_in_page(signed_in):
     # The home page has no form yet; the token must not leak into plain pages.
     assert TOKEN not in signed_in.get("/").get_data(as_text=True)
+
+
+def test_referrer_policy_keeps_origin_on_form_posts(signed_in):
+    # "no-referrer" makes Chromium send "Origin: null", which broke Save on Windows.
+    assert signed_in.get("/").headers["Referrer-Policy"] == "same-origin"
+
+
+def test_null_origin_is_refused(app, signed_in):
+    _add_post_route(app)
+    assert signed_in.post("/_echo", data={TOKEN_FIELD: TOKEN},
+                          headers={"Origin": "null"}).status_code == 403
