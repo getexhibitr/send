@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Setup</h1>
+{% if errors %}
+<div class="errors">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>
+{% endif %}
+<form method="post" autocomplete="off">
+  <input type="hidden" name="{{ token_field }}" value="{{ send_token }}">
+
+  <fieldset>
+    <legend>EasyPost API key</legend>
+    {% if has_key %}
+    <p>A key is saved in this computer's keychain ({{ "Test" if mode == "test" else "Live" if mode == "live" else "unknown" }} key). Leave the box empty to keep it.</p>
+    {% else %}
+    <p>Paste your EasyPost key. A Test key (starts with EZTK) makes practice labels; a Production key (starts with EZAK) buys real ones.</p>
+    {% endif %}
+    <input type="password" name="api_key" placeholder="EZTK... or EZAK..." spellcheck="false">
+    <p class="hint">The key is kept in your computer's keychain, never in a file.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Ship from</legend>
+    <label>Name <input name="name" value="{{ s.ship_from.get('name', '') }}" required></label>
+    <label>Company (optional) <input name="company" value="{{ s.ship_from.get('company', '') }}"></label>
+    <label>Street <input name="street1" value="{{ s.ship_from.get('street1', '') }}" required></label>
+    <label>Street line 2 (optional) <input name="street2" value="{{ s.ship_from.get('street2', '') }}"></label>
+    <label>City <input name="city" value="{{ s.ship_from.get('city', '') }}" required></label>
+    <label>State <input name="state" value="{{ s.ship_from.get('state', '') }}" maxlength="2" required></label>
+    <label>ZIP <input name="zip" value="{{ s.ship_from.get('zip', '') }}" required></label>
+    <label>Phone (optional) <input name="phone" value="{{ s.ship_from.get('phone', '') }}"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Units</legend>
+    {% for value, label in units.items() %}
+    <label class="choice"><input type="radio" name="units" value="{{ value }}" {% if s.units == value %}checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset>
+    <legend>Default label format</legend>
+    {% for value, label in formats.items() %}
+    <label class="choice"><input type="radio" name="label_format" value="{{ value }}" {% if s.label_format == value %}checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+  </fieldset>
+
+  <button type="submit">Save</button>
+</form>
+{% endblock %}

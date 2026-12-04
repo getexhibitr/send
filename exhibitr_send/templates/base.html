@@ -7,10 +7,14 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='send.css') }}">
 </head>
 <body>
-  {% block banner %}{% endblock %}
+  {% if mode == "test" %}
+  <div class="test-banner">TEST MODE: no real labels.</div>
+  {% endif %}
   <header class="top">
     <strong>Exhibitr Send</strong>
     <span class="version">v{{ version }}</span>
+    {% if mode == "live" %}<span class="live-badge">LIVE: labels cost real money</span>{% endif %}
+    {% if mode %}<a class="nav" href="{{ url_for('setup') }}">Setup</a>{% endif %}
   </header>
   <main>{% block main %}{% endblock %}</main>
 </body>

@@ -3,3 +3,13 @@ body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background
 .version { color: #666; font-size: .85rem; }
 main { padding: 1.25rem; max-width: 52rem; }
 .test-banner { background: #c62828; color: #fff; text-align: center; font-weight: 700; padding: .5rem; }
+.live-badge { background: #1b5e20; color: #fff; font-size: .8rem; padding: .15rem .5rem; border-radius: .25rem; }
+.nav { margin-left: auto; }
+fieldset { border: 1px solid #ddd; margin: 0 0 1rem; padding: .75rem 1rem; }
+label { display: block; margin: .4rem 0; }
+label input:not([type=radio]) { display: block; width: 100%; max-width: 24rem; padding: .35rem; }
+input[type=password] { width: 100%; max-width: 32rem; padding: .35rem; }
+.choice { display: inline-block; margin-right: 1rem; }
+.hint { color: #666; font-size: .85rem; }
+.errors { background: #fdecea; border: 1px solid #c62828; padding: .5rem 1rem; margin-bottom: 1rem; }
+button { padding: .5rem 1.25rem; font-size: 1rem; }
