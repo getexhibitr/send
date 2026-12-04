@@ -67,7 +67,9 @@ def install(app: Flask, token: str, port: int) -> None:
     def _headers(resp):
         resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["X-Content-Type-Options"] = "nosniff"
-        resp.headers["Referrer-Policy"] = "no-referrer"
+        # "no-referrer" makes Chromium (WebView2) send "Origin: null" on form posts,
+        # which the Origin check rightly refuses. Same-origin keeps the real Origin.
+        resp.headers["Referrer-Policy"] = "same-origin"
         resp.headers["Cache-Control"] = "no-store"
         return resp
 
