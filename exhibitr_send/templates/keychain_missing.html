@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Send can't start on this computer</h1>
+<p>Send keeps your EasyPost key in your computer's keychain (Windows Credential Manager or the macOS Keychain), and it couldn't reach one. Send never saves your key in a plain file, so it won't run without it.</p>
+<h2>What to try</h2>
+<ul>
+  <li><strong>On a Mac:</strong> if a box asked to use your keychain, quit Send, open it again and click <em>Always Allow</em>.</li>
+  <li><strong>On a work or school computer:</strong> IT settings may block the keychain. Try a personal computer.</li>
+  <li>Restart the computer and try again.</li>
+</ul>
+<p>Still stuck? Email support and say which computer you're using.</p>
+{% endblock %}
