@@ -7,10 +7,15 @@ try to send requests to it, so every request must pass three checks:
 2. The per-launch session cookie matches this launch's token. The window opens
    /start?t=<token> once, which sets the cookie and redirects to /.
 3. Anything that changes state (POST, PUT, PATCH, DELETE) must also come from
-   our own Origin and carry the token in a form field or X-Send-Token header.
+   our own page and carry the token in a form field or X-Send-Token header.
+   "Our own page" means Origin is ours, or, for window engines that leave
+   Origin out, the Referer starts with our address. "Origin: null" is refused.
+
+A refused request logs which check failed (never the token) to help support.
 """
 
 import hmac
+import logging
 import secrets
 
 from flask import Flask, abort, redirect, request, url_for
@@ -19,6 +24,8 @@ COOKIE = "send_session"
 TOKEN_FIELD = "send_token"
 TOKEN_HEADER = "X-Send-Token"
 UNSAFE = {"POST", "PUT", "PATCH", "DELETE"}
+
+log = logging.getLogger("exhibitr_send.security")
 
 
 def new_token() -> str:
@@ -29,30 +36,40 @@ def _same(a: str | None, b: str) -> bool:
     return a is not None and hmac.compare_digest(a.encode(), b.encode())
 
 
+def _refuse(reason: str):
+    log.warning("Refused %s %s: %s", request.method, request.path, reason)
+    abort(403)
+
+
 def install(app: Flask, token: str, port: int) -> None:
     host = f"127.0.0.1:{port}"
     origin = f"http://{host}"
 
+    def _from_our_page() -> bool:
+        sent_origin = request.headers.get("Origin")
+        if sent_origin is not None:
+            return sent_origin == origin
+        referer = request.headers.get("Referer", "")
+        return referer.startswith(origin + "/")
+
     @app.before_request
     def _check():
         if request.host != host:
-            abort(403)
+            _refuse("wrong Host header")
 
-        if request.endpoint == "start":
-            return None
-
-        if request.endpoint == "static":
+        if request.endpoint in ("start", "static"):
             return None
 
         if not _same(request.cookies.get(COOKIE), token):
-            abort(403)
+            _refuse("missing or wrong session cookie")
 
         if request.method in UNSAFE:
-            if request.headers.get("Origin") != origin:
-                abort(403)
+            if not _from_our_page():
+                _refuse(f"not from our page (Origin={request.headers.get('Origin')!r}, "
+                        f"Referer set={bool(request.headers.get('Referer'))})")
             sent = request.headers.get(TOKEN_HEADER) or request.form.get(TOKEN_FIELD)
             if not _same(sent, token):
-                abort(403)
+                _refuse("missing or wrong form token")
         return None
 
     @app.get("/start")
