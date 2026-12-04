@@ -1,0 +1,5 @@
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fff; }
+.top { display: flex; gap: .75rem; align-items: baseline; padding: .75rem 1.25rem; border-bottom: 1px solid #ddd; }
+.version { color: #666; font-size: .85rem; }
+main { padding: 1.25rem; max-width: 52rem; }
+.test-banner { background: #c62828; color: #fff; text-align: center; font-weight: 700; padding: .5rem; }
