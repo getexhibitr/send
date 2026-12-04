@@ -15,3 +15,12 @@ Exhibitr Send is provided as is, under the MIT license. You pay for your own pos
 ## Support
 - Bugs: open an issue on this repository.
 - A setup guide is coming with the first release.
+
+## For developers
+```
+python -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt   # Windows: .venv\Scripts\pip
+python -m exhibitr_send                          # opens the app
+python -m pytest -q                              # runs the tests
+```
+The app listens on 127.0.0.1 only, on a random port, and every request is checked against a token made fresh at each launch (`exhibitr_send/security.py`).
