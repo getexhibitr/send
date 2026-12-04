@@ -87,3 +87,26 @@ def test_null_origin_is_refused(app, signed_in):
     _add_post_route(app)
     assert signed_in.post("/_echo", data={TOKEN_FIELD: TOKEN},
                           headers={"Origin": "null"}).status_code == 403
+
+
+def test_no_origin_but_our_referer_passes(app, signed_in):
+    # Some window engines leave Origin out of same-page form posts.
+    _add_post_route(app)
+    assert signed_in.post("/_echo", data={TOKEN_FIELD: TOKEN},
+                          headers={"Referer": ORIGIN + "/setup"}).status_code == 200
+
+
+def test_no_origin_and_foreign_or_missing_referer_is_refused(app, signed_in):
+    _add_post_route(app)
+    assert signed_in.post("/_echo", data={TOKEN_FIELD: TOKEN},
+                          headers={"Referer": "http://evil.example/"}).status_code == 403
+    assert signed_in.post("/_echo", data={TOKEN_FIELD: TOKEN},
+                          headers={"Referer": ORIGIN + ".evil.example/"}).status_code == 403
+    assert signed_in.post("/_echo", data={TOKEN_FIELD: TOKEN}).status_code == 403
+
+
+def test_refusal_logs_reason_without_token(app, signed_in, caplog):
+    _add_post_route(app)
+    signed_in.post("/_echo", data={TOKEN_FIELD: TOKEN}, headers={"Origin": "null"})
+    assert "not from our page" in caplog.text
+    assert TOKEN not in caplog.text
