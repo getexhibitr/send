@@ -1,0 +1,4 @@
+# Changes to automation and rules files need the owner's review.
+/.github/ @damkidsranch
+/AGENTS.md @damkidsranch
+/CLAUDE.md @damkidsranch
