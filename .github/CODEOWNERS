@@ -1,0 +1,7 @@
+# Beacon must review any change to the guardrails themselves.
+/.github/            @damkidsranch
+/AGENTS.md           @damkidsranch
+/CLAUDE.md           @damkidsranch
+# Hard-stop areas: keys and local security.
+/exhibitr_send/keystore.py   @damkidsranch
+/exhibitr_send/security.py   @damkidsranch
